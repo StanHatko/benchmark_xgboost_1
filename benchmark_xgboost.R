@@ -1,3 +1,4 @@
+# Benchmark time for XGBoost, with various data sizes and hyperparameters.
 library(data.table)
 library(xgboost)
 
