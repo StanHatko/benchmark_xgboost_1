@@ -1,5 +1,6 @@
 # Benchmark time for XGBoost, with various data sizes and hyperparameters.
 library(data.table)
+library(jsonlite)
 library(xgboost)
 
 # Function to generate random synthetic data.table
@@ -52,8 +53,7 @@ benchmark_xgboost <- function(
   label_type = "regression",
   use_quantile_dmatrix = FALSE,
   nrounds = 10,
-  eta = 0.3,
-  max_depth = 6,
+  hyperparams = list(),
   max_bin = 256,
   model_file = "/tmp/xgboost_model.ubj"
 ) {
@@ -95,17 +95,10 @@ benchmark_xgboost <- function(
         label = labels,
         weight = weights
       )
+      # Only set max_bin in hyperparams if not xgb.QuantileDMatrix
+      hyperparams$max_bin <- max_bin
     }
   })[3]
-
-  # Hyperparams list
-  hyperparams <- list(
-    eta = eta,
-    max_depth = max_depth
-  )
-  if (!use_quantile_dmatrix) {
-    hyperparams$max_bin <- max_bin
-  }
 
   # Train model
   time_train <- system.time({
@@ -132,8 +125,7 @@ benchmark_xgboost <- function(
     label_type = label_type,
     use_quantile_dmatrix = use_quantile_dmatrix,
     nrounds = nrounds,
-    eta = eta,
-    max_depth = max_depth,
+    hyperparams = toJSON(hyperparams, auto_unbox = TRUE),
     max_bin = max_bin,
     objective = objective,
     time_data_creation = time_data,
